@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year, Bubbi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,600&display=swap">
+<style>
+:root{--bg1:#171335;--bg2:#3a1f4d;--ink:#fff6ea;--accent:#ffc56b;--accent-ink:#2a1608;--paper:#fff8ee;--paper-ink:#3a2433;--seal:#c8435a;--env:#e9b98a;--env-dark:#d9a271;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Fraunces,Georgia,serif;color:var(--ink);background:radial-gradient(circle at 50% 110%,var(--bg2),var(--bg1) 70%) fixed;min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:40px 20px;text-align:center}
+.screen.on{display:flex;animation:rise .7s ease}
+h1{font-size:clamp(2.2rem,9vw,4rem);font-weight:600;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:600;text-wrap:balance}
+p{font-size:1.1rem;line-height:1.6;max-width:34rem}
+.btn{font:600 1rem Fraunces,Georgia,serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:99px;padding:14px 30px;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="s0">
+  <h1 data-t="title"></h1>
+  <p data-t="subtitle"></p>
+  <button class="btn" data-go="1" data-t="btnStart"></button>
+</section>
+
+<style>
+.letter{background:var(--paper);color:var(--paper-ink);border-radius:18px;padding:32px 24px;max-width:30rem;width:100%;box-shadow:0 20px 60px #0007}
+.letter h2{margin-bottom:14px}
+.letter p{white-space:pre-line;margin:0 auto}
+.wish{color:#ffd75e;font-family:"Dancing Script",cursive;max-width:34rem;text-shadow:0 0 18px #ffc10766,0 2px 4px #0006}
+.wish h2{font-size:clamp(2.8rem,12vw,4.2rem);font-weight:700;margin-bottom:18px}
+.wish p{font-size:clamp(1.6rem,6.5vw,2rem);font-weight:600;line-height:1.5;white-space:pre-line;text-wrap:balance}
+#s1.on .wish{animation:pop .8s cubic-bezier(.2,1.5,.4,1) .15s both}
+#s1.on .btn{animation:rise .6s ease 1.2s both}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-6deg)}}
+</style>
+<section class="screen" id="s1">
+  <div class="wish"><h2 data-t="msgTitle"></h2><p data-t="message"></p></div>
+  <button class="btn" data-go="2" data-t="btnMessage"></button>
+</section>
+
+<style>
+.crackers{display:flex;gap:clamp(12px,7vw,48px);justify-content:center}
+.cracker{background:none;border:0;cursor:pointer;color:var(--ink);font:400 .9rem Fraunces,Georgia,serif;width:84px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cracker svg{width:64px;height:120px;overflow:visible}
+.cracker:hover svg{animation:wiggle .5s ease infinite}
+.spark{opacity:0;transform-origin:32px 8px}
+.cracker.lit svg{animation:wiggle .12s linear infinite}
+.cracker.lit .spark{opacity:1;animation:flicker .15s linear infinite}
+.cracker.done{cursor:default}
+.cracker.done svg{animation:none;opacity:.2;filter:grayscale(1)}
+@keyframes wiggle{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes flicker{50%{transform:scale(.5) rotate(40deg)}}
+.notes{display:grid;place-items:center;width:100%;max-width:30rem;min-height:9rem}
+.note{grid-area:1/1;color:#ffd75e;font:700 clamp(1.8rem,7.5vw,2.4rem)/1.35 "Dancing Script",cursive;text-shadow:0 0 18px #ffc10766,0 2px 4px #0006;text-wrap:balance;animation:pop .7s cubic-bezier(.2,1.5,.4,1) both}
+.note.out{animation:none;opacity:0;transform:translateY(-12px);transition:opacity .6s ease,transform .6s ease}
+.wishhead{color:#ffd75e;font:700 clamp(2.6rem,11vw,3.8rem)/1.2 "Dancing Script",cursive;text-shadow:0 0 18px #ffc10766,0 2px 4px #0006}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+</style>
+<section class="screen" id="s2">
+  <h2 class="wishhead" data-t="crackerTitle"></h2>
+  <div class="crackers" id="crackers"></div>
+  <div class="notes" id="notes" aria-live="polite"></div>
+  <button class="btn" id="afterCrackers" data-go="3" data-t="btnCrackers" hidden></button>
+</section>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<style>
+.env{position:relative;width:min(300px,82vw);aspect-ratio:3/2;border:0;background:var(--env-dark);border-radius:10px;cursor:pointer;perspective:700px;box-shadow:0 18px 50px #0007;animation:float 3s ease-in-out infinite}
+.env span{position:absolute;display:block}
+.env .peek{left:8%;right:8%;top:10%;bottom:8%;background:var(--paper);border-radius:6px;transition:transform .7s ease .5s}
+.env .front{inset:0;background:var(--env);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:2}
+.env .flap{left:0;right:0;top:0;height:60%;background:var(--env-dark);filter:brightness(1.07);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease,z-index 0s .3s;z-index:3}
+.env .seal{width:44px;height:44px;border-radius:50%;background:var(--seal);left:calc(50% - 22px);top:calc(60% - 30px);z-index:4;color:#fff;font-size:1.3rem;line-height:44px;transition:opacity .3s}
+.env.open{animation:none}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0}
+.env.open .peek{transform:translateY(-45%)}
+@keyframes float{50%{transform:translateY(-10px)}}
+.hint{opacity:.7;font-size:.95rem}
+</style>
+<section class="screen" id="s3">
+  <h2 data-t="promiseTitle"></h2>
+  <button class="env" id="env" aria-label="Open the envelope"><span class="peek"></span><span class="front"></span><span class="flap"></span><span class="seal">♥</span></button>
+  <p class="hint" data-t="envHint"></p>
+</section>
+
+<style>
+.card{width:100%;max-width:26rem;background:var(--paper);color:var(--paper-ink);border-radius:20px;box-shadow:0 20px 60px #0007;overflow:hidden}
+#s4.on .card{animation:pop .8s cubic-bezier(.2,1.3,.4,1) both}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.pane{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:32px 26px}
+.pane h3{font:600 2.2rem Caveat,cursive;color:var(--seal)}
+.pane p{white-space:pre-line;font-size:1.35rem;text-wrap:balance}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px dashed #0002}
+.arrow{width:44px;height:44px;border-radius:50%;border:0;background:#0000000f;color:var(--paper-ink);font-size:1.3rem;cursor:pointer}
+.arrow:disabled{opacity:.25;cursor:default}
+.nav button:focus-visible{outline-color:var(--seal)}
+.dots{display:flex;gap:8px}
+.dots i{width:9px;height:9px;border-radius:9px;background:#0003;transition:.3s}
+.dots i.on{width:26px;background:var(--seal)}
+</style>
+<section class="screen" id="s4">
+  <div class="card">
+    <div class="track" id="track" tabindex="0" aria-label="Wishing card, swipe or use arrow keys"></div>
+    <div class="nav"><button class="arrow" id="prev" aria-label="Previous">‹</button><div class="dots" id="dots"></div><button class="arrow" id="next" aria-label="Next">›</button></div>
+  </div>
+  <button class="btn" id="afterCard" data-go="5" data-t="btnPromise" hidden></button>
+</section>
+
+<style>
+#s5.on .wish{animation:pop .9s cubic-bezier(.2,1.5,.4,1) .15s both}
+.final{display:flex;flex-direction:column;align-items:center;gap:24px}
+.wish.final p{font-size:clamp(1.5rem,6vw,1.9rem);line-height:1.4;text-wrap:balance}
+.final em{font-family:Fraunces,Georgia,serif;font-style:italic}
+</style>
+<section class="screen" id="s5">
+  <div class="wish final"><p data-t="lastTop"></p><p><em data-t="lastItalic"></em></p><p data-t="lastBottom"></p></div>
+  <button class="btn" id="again" data-t="btnAgain"></button>
+</section>
+
+<script>
+// ---- All the words live here ----
+const TEXT = {
+  title: "Happy New Year, Bubbi!",
+  subtitle: "I wanted to be the first one to wish you new year",
+  btnStart: "Open it ✨",
+  msgTitle: "Dear Bubbi,",
+  message: "Thank you for making 2026 so happy\n\nLoving you is the best thing ever\n\nIn 2027, I just want to have more of us, same love,\nand me right next to you forever 😘\n\n~ Bubba",
+  btnMessage: "P.S. : There's more",
+  crackerTitle: "I wish this year",
+  crackers: ["You reach heights of success like never before", "You get all the happiness you deserve", "You give me lots of kishies 😁"],
+  btnCrackers: "I have a promise →",
+  promiseTitle: "My promise to you this year",
+  envHint: "Tap the envelope",
+  panes: [
+    {title: "First", text: "To love you more than ever and never leave you"},
+    {title: "Second", text: "To be a more organized and less forgetful person"},
+    {title: "Third", text: "To stop snoring 😂"}
+  ],
+  btnPromise: "One last thing →",
+  btnAgain: "Let me fall for you all over again 😘",
+  lastTop: "You are the one I'll love for my life\nMy new year resolution is to be the one for you\nEvery moment, everything we've been through has led us to this\n\nArigatto, for loving this dumb guy 🥹",
+  lastItalic: "tiiiiiiight nuggy",
+  lastBottom: "Happy New Year 2027 Baby ❤️"
+};
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = TEXT[e.dataset.t]);
+
+let screen = 0;
+const burst = [];
+function show(n){
+  screen = n;
+  if (n === 5) boom(innerWidth/2, innerHeight/3);
+  document.querySelectorAll(".screen").forEach((s,i) => s.classList.toggle("on", i === n));
+  scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(+b.dataset.go));
+
+// Fireworks
+const cv = $("fx"), ctx = cv.getContext("2d");
+let bits = [], running = false;
+function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", size); size();
+function boom(x,y){
+  if (calm) return;
+  const colors = ["#ffc56b","#ff6b8b","#7ee0d0","#b49bff","#fff6ea"];
+  [[x,y],[x-90,y-110],[x+90,y-70]].forEach(([px,py],k) => setTimeout(() => {
+    for (let i=0;i<70;i++){
+      const a = Math.random()*Math.PI*2, v = 2+Math.random()*6;
+      bits.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:colors[(i+k)%colors.length]});
+    }
+    if (!running){ running = true; requestAnimationFrame(tick); }
+  }, k*180));
+}
+function tick(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  bits = bits.filter(p => p.life > 0);
+  for (const p of bits){
+    p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy*.97 + .09; p.life -= .014;
+    ctx.globalAlpha = Math.max(p.life,0); ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,7); ctx.fill();
+  }
+  running = bits.length > 0;
+  if (running) requestAnimationFrame(tick);
+}
+
+// Crackers
+const art = '<svg viewBox="0 0 64 120" aria-hidden="true"><path d="M32 30C32 18 44 20 32 8" fill="none" stroke="#d8c3a5" stroke-width="3"/><rect x="14" y="30" width="36" height="86" rx="7" fill="#c8435a"/><rect x="14" y="44" width="36" height="9" fill="#ffc56b"/><rect x="14" y="94" width="36" height="9" fill="#ffc56b"/><path class="spark" d="M32-6l3 10 11 4-11 3-3 11-3-11-11-3 11-4z" fill="#ffe08a"/></svg>';
+TEXT.crackers.forEach((msg,i) => {
+  const b = document.createElement("button");
+  b.className = "cracker";
+  b.innerHTML = art + "<span>Light me</span>";
+  b.onclick = () => {
+    if (b.classList.contains("lit") || b.classList.contains("done")) return;
+    b.classList.add("lit");
+    fadeNotes();
+    b.lastChild.textContent = "…";
+    setTimeout(() => {
+      const r = b.getBoundingClientRect();
+      boom(r.left + r.width/2, r.top + 50);
+      pop(i);
+    }, 900);
+  };
+  $("crackers").append(b);
+});
+function pop(i){
+  const b = $("crackers").children[i];
+  b.classList.remove("lit"); b.classList.add("done");
+  b.lastChild.textContent = "Boom!";
+  burst.push(i);
+  fadeNotes();
+  const n = document.createElement("p");
+  n.className = "note"; n.textContent = TEXT.crackers[i];
+  $("notes").append(n);
+  if (burst.length === TEXT.crackers.length)
+    setTimeout(() => $("afterCrackers").hidden = false, 900);
+}
+
+// The previous wish fades away to make space
+function fadeNotes(){
+  [...$("notes").children].forEach(o => {
+    if (calm) return o.remove();
+    o.classList.add("out");
+    setTimeout(() => o.remove(), 650);
+  });
+}
+
+// Envelope
+$("env").onclick = () => {
+  if ($("env").classList.contains("open")) return;
+  $("env").classList.add("open");
+  setTimeout(() => show(4), calm ? 0 : 1400);
+};
+
+// Back to the first page, with crackers and envelope reset
+$("again").onclick = () => {
+  burst.length = 0;
+  [...$("crackers").children].forEach(b => { b.classList.remove("done"); b.lastChild.textContent = "Light me"; });
+  $("notes").replaceChildren();
+  $("env").classList.remove("open");
+  $("afterCrackers").hidden = $("afterCard").hidden = true;
+  $("s4").classList.add("on");
+  $("track").scrollLeft = 0;
+  show(0);
+};
+
+// Card panes
+const track = $("track");
+TEXT.panes.forEach(p => {
+  const d = document.createElement("div"); d.className = "pane";
+  const h = document.createElement("h3"); h.textContent = p.title;
+  const t = document.createElement("p"); t.textContent = p.text;
+  d.append(h,t); track.append(d);
+  $("dots").append(document.createElement("i"));
+});
+const at = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+function mark(){
+  const i = at();
+  [...$("dots").children].forEach((d,k) => d.classList.toggle("on", k === i));
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === TEXT.panes.length - 1;
+  if (i === TEXT.panes.length - 1) $("afterCard").hidden = false;
+}
+const move = n => track.scrollTo({left: (at()+n)*track.clientWidth, behavior: calm ? "auto" : "smooth"});
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+track.addEventListener("scroll", mark);
+track.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft"){ e.preventDefault(); move(e.key === "ArrowRight" ? 1 : -1); }
+});
+mark();
+
+</script>
+</body>
+</html>
